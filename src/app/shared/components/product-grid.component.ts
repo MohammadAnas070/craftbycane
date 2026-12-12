@@ -29,7 +29,7 @@ import { ProductCardComponent } from './product-card.component';
       @if (items().length > step()) {
         <div class="more">
           <div class="more__bar" role="progressbar" [attr.aria-valuenow]="shown().length" aria-valuemin="0" [attr.aria-valuemax]="items().length" aria-label="Products shown">
-            <span [style.width.%]="(shown().length / items().length) * 100"></span>
+            <span [attr.style]="'width:' + ((shown().length / items().length) * 100) + '%'"></span>
           </div>
           <p class="more__n">{{ shown().length }} of {{ items().length }} shown</p>
           @if (shown().length < items().length) {

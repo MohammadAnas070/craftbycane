@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { cut, photo } from '../../core/data/images';
 import { ArtComponent } from '../../shared/components/art.component';
 import { IconComponent } from '../../shared/components/icon.component';
@@ -16,8 +15,6 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 })
 export class AboutComponent {
   constructor() {
-    inject(Title).setTitle('About us | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'We are a team of weavers and makers turning natural cane into furniture and decor that feels at home in modern spaces.' });
   }
 
   protected readonly crumbs = [{ label: 'Home', link: '/' }, { label: 'About us' }];

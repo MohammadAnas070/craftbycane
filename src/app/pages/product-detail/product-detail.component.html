@@ -10,14 +10,14 @@
             @for (a of gallery(); track a; let i = $index) {
               <li>
                 <button type="button" class="thumb" [class.is-on]="gi() === i" (click)="gi.set(i)" [attr.aria-label]="'Show photo ' + (i + 1)" [attr.aria-current]="gi() === i">
-                  <app-art [art]="a" alt="" aspect="1 / 1.12" />
+                  <app-art [art]="a" [alt]="p.name + ', photo ' + (i + 1)" aspect="1 / 1.12" />
                 </button>
               </li>
             }
           </ul>
           <div class="gal__main" (mousemove)="onZoom($event)" (mouseleave)="zoom.set({ on: false, x: 50, y: 50 })">
             @for (k of [gi()]; track k) {
-              <div class="gal__img" [class.is-zoom]="zoom().on" [style.transform-origin]="zoom().x + '% ' + zoom().y + '%'">
+              <div class="gal__img" [class.is-zoom]="zoom().on" [attr.style]="'transform-origin:' + zoom().x + '% ' + zoom().y + '%'">
                 <app-art [art]="gallery()[gi()]" [alt]="gi() === 0 ? p.name : p.name + ', photo ' + (gi() + 1)" aspect="4 / 5" [eager]="true" />
               </div>
             }
@@ -46,7 +46,7 @@
             <p class="grp__label">Finish <span>{{ finish() }}</span></p>
             <div class="swatches" role="radiogroup" aria-label="Finish">
               @for (f of p.finishes; track f) {
-                <button type="button" role="radio" class="sw" [class.is-on]="finish() === f" [attr.aria-checked]="finish() === f" [attr.aria-label]="f" [style.background]="swatch[f]" (click)="finish.set(f)"></button>
+                <button type="button" role="radio" class="sw" [class.is-on]="finish() === f" [attr.aria-checked]="finish() === f" [attr.aria-label]="f" [attr.style]="'background:' + swatch[f]" (click)="finish.set(f)"></button>
               }
             </div>
           </div>

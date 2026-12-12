@@ -1,7 +1,7 @@
 @if (cat(); as c) {
   <section class="hero" [class]="'hero tone-' + c.tone" [class.is-dark]="dark()">
     <div class="hero__art" aria-hidden="true">
-      @for (k of [c.slug]; track k) { <app-art [art]="c.art" [alt]="''" [eager]="true" /> }
+      @for (k of [c.slug]; track k) { <app-art [art]="c.art" [alt]="c.name" [eager]="true" /> }
     </div>
     <div class="container hero__in">
       <app-breadcrumb [items]="crumbs()" class="hero__bc" />

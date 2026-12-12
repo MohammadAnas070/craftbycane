@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit, computed, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { inject } from '@angular/core';
 import { CATEGORIES } from '../../core/data/categories';
 import { EMPTY_FILTERS, FilterState, SORT_OPTIONS, SortKey, applyFilters, hasFilters } from '../../core/data/product-filters';
@@ -40,8 +39,6 @@ export class ProductsComponent implements OnInit {
   protected readonly activeFilters = computed(() => hasFilters(this.filters()));
 
   constructor() {
-    inject(Title).setTitle('All products | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Browse every handwoven cane piece: chairs, lamps, swings, baskets, mirrors and more. Request a quote on anything that needs a custom size.' });
   }
 
   ngOnInit(): void {

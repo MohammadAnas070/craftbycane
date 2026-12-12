@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', title: 'Crafted By Cane | Handmade cane furniture and decor', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent) },
+  { path: '', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent) },
   { path: 'products', loadComponent: () => import('./pages/products/products.component').then((m) => m.ProductsComponent) },
   { path: 'products/:slug', loadComponent: () => import('./pages/product-detail/product-detail.component').then((m) => m.ProductDetailComponent) },
   { path: 'categories/:slug', loadComponent: () => import('./pages/category/category.component').then((m) => m.CategoryComponent) },

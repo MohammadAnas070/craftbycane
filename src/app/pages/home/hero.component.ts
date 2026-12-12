@@ -36,6 +36,7 @@ export class HeroComponent implements OnInit, OnDestroy {
   private removeListeners: (() => void)[] = [];
 
   ngOnInit(): void {
+    if (typeof window === 'undefined') return;
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!this.reduced) {
       this.schedule();
@@ -48,7 +49,7 @@ export class HeroComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clear();
-    cancelAnimationFrame(this.raf);
+    if (typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.raf);
     this.removeListeners.forEach((r) => r());
   }
 

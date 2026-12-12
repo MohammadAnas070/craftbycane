@@ -11,7 +11,7 @@
 
 <div class="prog no-print" aria-label="Process steps">
   <div class="container prog__in">
-    <div class="prog__bar"><span [style.transform]="'scaleX(' + progress() + ')'"></span></div>
+    <div class="prog__bar"><span [attr.style]="'transform:scaleX(' + progress() + ')'"></span></div>
     <ol class="prog__list">
       @for (s of steps; track s.n; let i = $index) {
         <li>

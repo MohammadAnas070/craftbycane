@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { CATEGORIES, Category, categoryBySlug } from '../../core/data/categories';
 import { EMPTY_FILTERS, FilterState, SORT_OPTIONS, SortKey, applyFilters, hasFilters } from '../../core/data/product-filters';
@@ -22,8 +21,6 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 })
 export class CategoryComponent {
   private readonly router = inject(Router);
-  private readonly title = inject(Title);
-  private readonly meta = inject(Meta);
 
   /** route param, bound by withComponentInputBinding */
   readonly slug = input.required<string>();
@@ -55,8 +52,6 @@ export class CategoryComponent {
     effect(() => {
       const c = this.cat();
       if (!c) { this.router.navigateByUrl('/not-found', { replaceUrl: true }); return; }
-      this.title.setTitle(`${c.name} | Crafted By Cane`);
-      this.meta.updateTag({ name: 'description', content: `${c.heroCopy} ${c.about.p1}` });
       // a different category starts with clean filters
       this.type.set(''); this.query.set(''); this.filters.set({ ...EMPTY_FILTERS });
     }, { allowSignalWrites: true });

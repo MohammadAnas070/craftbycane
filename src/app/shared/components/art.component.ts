@@ -14,12 +14,11 @@ import { ART, ArtDef, ArtKey, TONE_COLOR } from '../../core/data/categories';
   template: `
     <img
       [src]="def.src" [alt]="alt" [attr.width]="def.w" [attr.height]="def.h"
+      [attr.style]="(bg ? 'background:' + bg + ';' : '') + (ratio ? 'aspect-ratio:' + ratio + ';' : '')"
       [attr.loading]="eager ? 'eager' : 'lazy'" [attr.fetchpriority]="eager ? 'high' : null" decoding="async"
       [class.is-loaded]="loaded()" (load)="loaded.set(true)" />
   `,
   host: {
-    '[style.background]': 'bg',
-    '[style.aspect-ratio]': 'ratio',
     '[class.is-cutout]': 'def.mode === "cutout"',
   },
   styles: [`

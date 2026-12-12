@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /search
+Disallow: /wishlist
+Disallow: /not-found
+
+Sitemap: https://designcane.com/sitemap.xml

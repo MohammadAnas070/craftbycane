@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { CATEGORIES } from '../../core/data/categories';
 import { ARTICLES } from '../../core/data/content';
@@ -112,8 +111,6 @@ export class SearchComponent {
   protected readonly total = computed(() => this.products().length + this.cats().length + this.posts().length);
 
   constructor() {
-    inject(Title).setTitle('Search | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
   }
 
   protected go(e: Event): void {

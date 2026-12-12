@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Meta, Title } from '@angular/platform-browser';
 import { INQUIRY_TYPES } from '../../core/data/content';
 import { SITE } from '../../core/data/site';
 import { FieldErrorComponent, emailValidator, phoneValidator } from '../../shared/components/field-error.component';
@@ -86,8 +85,6 @@ export class ContactComponent implements OnDestroy {
 
   constructor() {
     afterNextRender(() => this.initMap());
-    inject(Title).setTitle('Contact | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Questions, quotes or a custom idea. Send us a message or chat on WhatsApp for the fastest reply.' });
   }
 
   protected setKind(k: string): void { this.form.controls.kind.setValue(k); }

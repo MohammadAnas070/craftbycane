@@ -59,7 +59,7 @@
             <div class="sws" role="radiogroup" aria-label="Preferred finish">
               @for (s of swatches; track s.name) {
                 <button type="button" role="radio" class="sw" [class.is-on]="form.controls.finish.value === s.name" [attr.aria-checked]="form.controls.finish.value === s.name" (click)="pickFinish(s.name)">
-                  <span class="sw__dot" [style.background]="s.color"></span><span>{{ s.name }}</span>
+                  <span class="sw__dot" [attr.style]="'background:' + s.color"></span><span>{{ s.name }}</span>
                 </button>
               }
             </div>
