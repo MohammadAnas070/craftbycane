@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/components/icon.component';
 
@@ -44,8 +43,5 @@ import { IconComponent } from '../../shared/components/icon.component';
   `],
 })
 export class NotFoundComponent {
-  constructor() {
-    inject(Title).setTitle('Page not found | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
-  }
+  constructor() {}
 }

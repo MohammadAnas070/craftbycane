@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, afterNextRender, inject, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { PROCESS_FULL, QUALITY_CHECKS } from '../../core/data/content';
 import { photo } from '../../core/data/images';
 import { ArtComponent } from '../../shared/components/art.component';
@@ -25,8 +24,6 @@ export class CraftsmanshipComponent {
   protected readonly progress = signal(0);
 
   constructor() {
-    inject(Title).setTitle('Our craftsmanship | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Follow a piece from raw cane to finished furniture, step by step: selection, shaping, weaving, assembly, finishing and custom manufacturing.' });
     afterNextRender(() => this.onScroll());
   }
 

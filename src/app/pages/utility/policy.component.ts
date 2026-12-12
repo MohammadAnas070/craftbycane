@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { POLICIES, Policy, policyBySlug } from '../../core/data/content';
 import { IconComponent } from '../../shared/components/icon.component';
@@ -53,8 +52,6 @@ import { BreadcrumbComponent } from '../../shared/components/small.components';
 })
 export class PolicyComponent {
   private readonly router = inject(Router);
-  private readonly titleSvc = inject(Title);
-  private readonly metaSvc = inject(Meta);
   readonly slug = input<string>('');
   protected readonly p = computed<Policy | undefined>(() => policyBySlug(this.slug()));
   protected readonly others = computed(() => POLICIES.filter((x) => x.slug !== this.slug()));
@@ -63,8 +60,6 @@ export class PolicyComponent {
     effect(() => {
       const p = this.p();
       if (!p) { this.router.navigateByUrl('/not-found', { replaceUrl: true }); return; }
-      this.titleSvc.setTitle(`${p.title} | Crafted By Cane`);
-      this.metaSvc.updateTag({ name: 'description', content: `${p.title} for Crafted By Cane. Draft text, to be confirmed by the business.` });
     });
   }
 

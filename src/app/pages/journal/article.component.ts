@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, effect, inject, input, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { ARTICLES, Article, articleBySlug } from '../../core/data/content';
 import { ArtComponent } from '../../shared/components/art.component';
@@ -17,8 +16,6 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 })
 export class ArticleComponent {
   private readonly router = inject(Router);
-  private readonly titleSvc = inject(Title);
-  private readonly metaSvc = inject(Meta);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly slug = input.required<string>();
@@ -32,8 +29,6 @@ export class ArticleComponent {
     effect(() => {
       const a = this.a();
       if (!a) { this.router.navigateByUrl('/not-found', { replaceUrl: true }); return; }
-      this.titleSvc.setTitle(`${a.title} | Crafted By Cane Journal`);
-      this.metaSvc.updateTag({ name: 'description', content: a.excerpt });
       this.active.set(a.sections[0].id);
     }, { allowSignalWrites: true });
   }

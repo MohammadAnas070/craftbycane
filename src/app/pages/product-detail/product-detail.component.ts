@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { ART, ArtDef, CATEGORIES, categoryBySlug } from '../../core/data/categories';
 import { PRODUCTS, Product, categoryNameOf, productBySlug } from '../../core/data/products';
@@ -30,8 +29,6 @@ const SIZES = ['Standard', 'Large', 'Custom size'];
 })
 export class ProductDetailComponent implements OnDestroy {
   private readonly router = inject(Router);
-  private readonly title = inject(Title);
-  private readonly meta = inject(Meta);
   private readonly inquiry = inject(InquiryService);
   private readonly ui = inject(UiService);
   protected readonly wishlist = inject(WishlistService);
@@ -100,8 +97,6 @@ export class ProductDetailComponent implements OnDestroy {
     effect(() => {
       const p = this.p();
       if (!p) { this.router.navigateByUrl('/not-found', { replaceUrl: true }); return; }
-      this.title.setTitle(`${p.name} | Crafted By Cane`);
-      this.meta.updateTag({ name: 'description', content: `${p.desc} ${categoryNameOf(p)}. Request a quote or message us on WhatsApp.` });
       this.finish.set(p.finishes[Math.min(1, p.finishes.length - 1)]);
       this.size.set('Standard'); this.qty.set(1); this.note.set(''); this.noteOpen.set(false); this.gi.set(0);
       this.result.set(null);

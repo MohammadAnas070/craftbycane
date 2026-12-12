@@ -1,6 +1,6 @@
 <app-page-hero [crumbs]="crumbs" eyebrow="Gallery and projects" heading="Cane in real rooms" lead="Furniture installations, decorative handicrafts, lamps and custom projects. Tap any image to see it larger.">
   <div side class="trio" aria-hidden="true">
-    @for (t of heroTiles; track t; let i = $index) { <div [class]="'trio__' + i"><app-art [art]="t" alt="" /></div> }
+    @for (t of heroTiles; track t; let i = $index) { <div [class]="'trio__' + i"><app-art [art]="t" [alt]="['Cane pendant lighting','Handcrafted rope furniture','Hanging cane swing chair'][i]" /></div> }
   </div>
 </app-page-hero>
 

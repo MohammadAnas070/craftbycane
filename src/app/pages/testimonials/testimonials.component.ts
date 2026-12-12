@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Meta, Title } from '@angular/platform-browser';
 import { REVIEWS, Review } from '../../core/data/content';
 import { InquiryResult, InquiryService } from '../../core/services/inquiry.service';
 import { photo } from '../../core/data/images';
@@ -37,8 +36,6 @@ export class TestimonialsComponent {
   protected readonly result = signal<InquiryResult | null>(null);
 
   constructor() {
-    inject(Title).setTitle('Testimonials | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Kind words from customers. Sample layout content is labelled until genuine reviews are collected with permission.' });
   }
 
   protected async send(): Promise<void> {

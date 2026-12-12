@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { FAQ_GROUPS } from '../../core/data/content';
 import { whatsappUrl } from '../../core/data/site';
@@ -31,10 +30,6 @@ export class FaqComponent {
   protected readonly total = computed(() => this.groups().reduce((n, g) => n + g.items.length, 0));
   protected readonly allCounts = FAQ_GROUPS.map((g) => ({ id: g.id, title: g.title, n: g.items.length }));
 
-  constructor() {
-    inject(Title).setTitle('FAQ | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Quick answers on customisation, materials, sizes, delivery and care for handwoven cane furniture.' });
-  }
 
   protected toggle(id: string): void {
     this.open.update((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });

@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { GALLERY, GALLERY_CATEGORIES, GalleryCategory, GalleryItem } from '../../core/data/content';
 import { cut } from '../../core/data/images';
 import { ArtComponent } from '../../shared/components/art.component';
@@ -37,8 +36,6 @@ export class GalleryComponent {
   );
 
   constructor() {
-    inject(Title).setTitle('Gallery and projects | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Cane in real rooms: furniture installations, decorative handicrafts, lamps and custom projects.' });
   }
 
   protected pick(c: 'All' | GalleryCategory): void { this.cat.set(c); this.limit.set(12); }

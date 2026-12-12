@@ -36,8 +36,6 @@ export class RevealDirective implements OnInit, OnDestroy {
     const el = this.el;
     el.classList.add('reveal');
     if (this.revealFrom !== 'up') el.classList.add(`reveal--${this.revealFrom}`);
-    const d = Number(this.delay) || 0;
-    if (d) el.style.setProperty('--d', `${Math.min(d, 600)}ms`);
     const io = getObserver();
     if (!io) {
       el.classList.add('is-in');

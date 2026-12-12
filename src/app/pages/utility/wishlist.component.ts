@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { InquiryResult, InquiryService } from '../../core/services/inquiry.service';
 import { WishlistService } from '../../core/services/wishlist.service';
@@ -68,8 +67,6 @@ export class WishlistComponent {
   protected readonly result = signal<InquiryResult | null>(null);
 
   constructor() {
-    inject(Title).setTitle('Wishlist | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
   }
 
   protected async send(): Promise<void> {

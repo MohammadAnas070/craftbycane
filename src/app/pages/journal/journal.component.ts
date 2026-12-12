@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { ARTICLES, JournalTopic } from '../../core/data/content';
 import { ArtComponent } from '../../shared/components/art.component';
@@ -32,8 +31,4 @@ export class JournalComponent {
   protected readonly shown = computed(() => this.filtered().slice(0, this.limit()));
   protected readonly showFeatured = computed(() => this.topic() === 'All' && !this.query().trim());
 
-  constructor() {
-    inject(Title).setTitle('Journal | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Stories about craft, styling ideas, care guides and life at the workshop.' });
-  }
 }

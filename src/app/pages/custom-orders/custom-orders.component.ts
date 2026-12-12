@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Meta, Title } from '@angular/platform-browser';
 import { FINISH_SWATCHES, PRODUCT_TYPE_OPTIONS } from '../../core/data/content';
 import { whatsappUrl } from '../../core/data/site';
 import { InquiryResult, InquiryService } from '../../core/services/inquiry.service';
@@ -65,8 +64,6 @@ export class CustomOrdersComponent implements OnDestroy {
   private nextId = 1;
 
   constructor() {
-    inject(Title).setTitle('Custom orders | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Share your idea, size and finish. We will confirm what is possible and send a quotation for custom cane furniture and decor.' });
   }
 
   ngOnDestroy(): void { this.uploads().forEach((u) => URL.revokeObjectURL(u.url)); }

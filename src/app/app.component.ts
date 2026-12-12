@@ -1,8 +1,10 @@
-import { AfterViewInit, Component } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AfterViewInit, Component, PLATFORM_ID, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SiteFooterComponent } from './shared/components/site-footer.component';
 import { SiteHeaderComponent } from './shared/components/site-header.component';
 import { WhatsappFabComponent } from './shared/components/small.components';
+import { SeoService } from './core/services/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -23,7 +25,15 @@ import { WhatsappFabComponent } from './shared/components/small.components';
   `],
 })
 export class AppComponent implements AfterViewInit {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly seo = inject(SeoService);
+
+  constructor() {
+    this.seo.init();
+  }
+
   ngAfterViewInit(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     const started = performance.now();
     const minimumDisplay = 1200;
     const finish = () => {

@@ -10,7 +10,6 @@ import { IconComponent } from '../../shared/components/icon.component';
 import { NewsletterFormComponent } from '../../shared/components/newsletter-form.component';
 import { ProductCardComponent } from '../../shared/components/product-card.component';
 import { HeroComponent } from './hero.component';
-import { Title, Meta } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-home',
@@ -36,10 +35,6 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   private carouselActiveLastUpdate = 0;
   protected readonly activeCategory = signal(0);
 
-  constructor() {
-    inject(Title).setTitle('Crafted By Cane | Handmade cane furniture and decor');
-    inject(Meta).updateTag({ name: 'description', content: 'Hand-woven cane furniture, lamps, swings and home pieces, made by skilled artisans from natural materials and finished to fit your space.' });
-  }
 
   protected readonly categories = CATEGORIES;
   protected readonly process = PROCESS_SHORT;
@@ -111,6 +106,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
     this.carouselObserver = new IntersectionObserver((entries) => {
       this.carouselVisible = entries.some((entry) => entry.isIntersecting);
     }, { threshold: 0.35 });
@@ -120,8 +116,10 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
     const el = this.track()?.nativeElement;
     if (el) {
-      this.carouselResizeObserver = new ResizeObserver(() => this.updateCarouselLayout());
-      this.carouselResizeObserver.observe(el);
+      if (typeof ResizeObserver !== 'undefined') {
+        this.carouselResizeObserver = new ResizeObserver(() => this.updateCarouselLayout());
+        this.carouselResizeObserver.observe(el);
+      }
       this.updateCarouselLayout();
     }
 
@@ -132,7 +130,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    cancelAnimationFrame(this.carouselFrame);
+    if (typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.carouselFrame);
     this.carouselObserver?.disconnect();
     this.carouselResizeObserver?.disconnect();
   }

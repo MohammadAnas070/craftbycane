@@ -66,7 +66,7 @@
     <div class="dots" role="tablist" aria-label="Choose slide">
       @for (s of slides; track s.key; let i = $index) {
         <button type="button" role="tab" class="dot" [class.is-on]="active() === i" [attr.aria-selected]="active() === i" [attr.aria-label]="'Show ' + s.label" (click)="go(i)">
-          <span class="dot__fill" [style.animation-duration.ms]="interval"></span>
+          <span class="dot__fill" [attr.style]="'animation-duration:' + interval + 'ms'"></span>
         </button>
       }
     </div>
