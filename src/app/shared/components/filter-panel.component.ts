@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, Input, computed, input, model, signal } from '@angular/core';
-import { ALL_FINISHES, ALL_MATERIALS, ALL_PRICES, EMPTY_FILTERS, FilterState, PRICE_LABEL, hasFilters, toggleIn } from '../../core/data/product-filters';
-import { PriceType, Product } from '../../core/data/products';
+import { ALL_FINISHES, ALL_MATERIALS, EMPTY_FILTERS, FilterState, hasFilters, toggleIn } from '../../core/data/product-filters';
+import { Product } from '../../core/data/products';
 import { IconComponent } from './icon.component';
 
-type GroupKey = 'types' | 'materials' | 'finishes' | 'prices';
+type GroupKey = 'types' | 'materials' | 'finishes';
 
 @Component({
   selector: 'app-filter-panel',
@@ -75,7 +75,6 @@ export class FilterPanelComponent {
     }
     g.push({ key: 'materials', label: 'Material', options: ALL_MATERIALS.map((m) => ({ value: m, label: m, count: count((p) => p.material === m) })).filter((o) => o.count) });
     g.push({ key: 'finishes', label: 'Finish', options: ALL_FINISHES.map((f) => ({ value: f, label: f, count: count((p) => p.finishes.includes(f)) })).filter((o) => o.count) });
-    g.push({ key: 'prices', label: 'Price', options: ALL_PRICES.map((v) => ({ value: v, label: PRICE_LABEL[v], count: count((p) => p.priceType === v) })).filter((o) => o.count) });
     return g.filter((x) => x.options.length);
   });
 

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { formatPrice } from '../../core/data/products';
 import { InquiryResult, InquiryService } from '../../core/services/inquiry.service';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { IconComponent } from '../../shared/components/icon.component';
@@ -38,7 +37,7 @@ import { BreadcrumbComponent, EmptyStateComponent } from '../../shared/component
         }
         @if (wl.items().length) {
           <div class="grid">@for (p of wl.items(); track p.slug; let i = $index) { <app-product-card [product]="p" [index]="i" /> }</div>
-          <p class="note muted">Wishlist items are not reserved. Availability and price are confirmed with your quotation.</p>
+          <p class="note muted">Wishlist items are not reserved. Availability is confirmed with your quotation.</p>
         } @else {
           <app-empty-state icon="heart" heading="Nothing saved yet" text="Tap the heart on any piece to keep it here.">
             <a routerLink="/products" class="btn">Browse products</a>
@@ -75,7 +74,7 @@ export class WishlistComponent {
 
   protected async send(): Promise<void> {
     this.sending.set(true);
-    const list = this.wl.items().map((p, i) => `${i + 1}. ${p.name} (${p.code}), ${p.price ? (p.priceType === 'from' ? 'from ' : '') + formatPrice(p.price) : 'quote requested'}`).join('\n');
+    const list = this.wl.items().map((p, i) => `${i + 1}. ${p.name} (${p.code})`).join('\n');
     this.result.set(await this.inquiry.submit({ kind: 'wishlist', subject: 'I would like a quotation for these pieces', fields: [{ label: 'Pieces', value: '\n' + list }] }));
     this.sending.set(false);
   }

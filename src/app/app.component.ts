@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SiteFooterComponent } from './shared/components/site-footer.component';
 import { SiteHeaderComponent } from './shared/components/site-header.component';
@@ -22,4 +22,21 @@ import { WhatsappFabComponent } from './shared/components/small.components';
     .skip:focus { top: 12px; }
   `],
 })
-export class AppComponent {}
+export class AppComponent implements AfterViewInit {
+  ngAfterViewInit(): void {
+    const started = performance.now();
+    const minimumDisplay = 1200;
+    const finish = () => {
+      const remaining = Math.max(0, minimumDisplay - (performance.now() - started));
+      setTimeout(() => {
+        const loader = document.getElementById('screen-loader');
+        if (!loader) return;
+        loader.classList.add('is-leaving');
+        setTimeout(() => loader.remove(), 500);
+      }, remaining);
+    };
+
+    if (document.readyState === 'complete') finish();
+    else window.addEventListener('load', finish, { once: true });
+  }
+}

@@ -33,7 +33,7 @@
     </div>
 
     <p class="count" aria-live="polite">
-      <strong>{{ results().length }}</strong> sample {{ results().length === 1 ? 'product' : 'products' }}
+      <strong>{{ results().length }}</strong> {{ results().length === 1 ? 'product' : 'products' }}
       @if (activeFilters() || query() || cat() !== 'all') { <button type="button" class="count__reset" (click)="resetAll()">Reset filters</button> }
     </p>
 

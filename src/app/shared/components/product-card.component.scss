@@ -46,8 +46,3 @@
 .card__link:focus-visible { box-shadow: none; outline: 2px solid var(--forest); outline-offset: 4px; }
 .card__desc { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--ink-muted); }
 
-.price { margin-top: auto; padding-top: 14px; display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
-.price__pre { font-size: 12px; color: var(--ink-muted); }
-.price__v { font-weight: 600; color: var(--charcoal); }
-.price__quote { display: inline-flex; align-items: center; gap: 8px; color: var(--terracotta); font-weight: 500; }
-.price__ring { width: 14px; height: 14px; border: 1.5px solid var(--terracotta); border-radius: 50%; }

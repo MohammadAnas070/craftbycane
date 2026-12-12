@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Product, categoryNameOf, formatPrice } from '../../core/data/products';
+import { Product, categoryNameOf } from '../../core/data/products';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { ArtComponent } from './art.component';
 import { IconComponent } from './icon.component';
@@ -28,13 +28,6 @@ import { RevealDirective } from '../directives/reveal.directive';
         <p class="card__cat">{{ category() }}</p>
         <h3 class="card__name"><a [routerLink]="['/products', p().slug]" class="card__link">{{ p().name }}</a></h3>
         <p class="card__desc">{{ p().desc }}</p>
-        <p class="price">
-          @switch (p().priceType) {
-            @case ('fixed') { <span class="price__v">{{ price() }}</span> }
-            @case ('from') { <span class="price__pre">From</span><span class="price__v">{{ price() }}</span> }
-            @default { <span class="price__quote"><span class="price__ring"></span>Request a Quote</span> }
-          }
-        </p>
       </div>
     </article>
   `,
@@ -44,7 +37,6 @@ export class ProductCardComponent {
   private readonly wishlist = inject(WishlistService);
   protected readonly p = signal<Product>(null!);
   protected readonly category = computed(() => categoryNameOf(this.p()));
-  protected readonly price = computed(() => (this.p().price ? formatPrice(this.p().price!) : ''));
   protected readonly delay = signal(0);
 
   @Input({ required: true }) set product(v: Product) { this.p.set(v); }

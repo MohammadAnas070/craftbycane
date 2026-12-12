@@ -34,20 +34,11 @@
           <p class="buy__meta">
             <span>Code <strong>{{ p.code }}</strong></span><span class="buy__sep"></span>
             <span class="badge">Handmade</span>
-            @if (p.badge === 'MADE TO ORDER' || p.priceType !== 'fixed') { <span class="badge">Made to order</span> }
+            @if (p.badge === 'MADE TO ORDER') { <span class="badge">Made to order</span> }
           </p>
 
-          <div class="buy__price">
-            @switch (p.priceType) {
-              @case ('fixed') { <span class="buy__amt">{{ priceText() }}</span> }
-              @case ('from') { <span class="buy__pre">Starting at</span><span class="buy__amt">{{ priceText() }}</span> }
-              @default { <span class="buy__amt buy__amt--quote">Request a Quote</span> }
-            }
-          </div>
           <p class="buy__note">
-            @if (p.priceType === 'quote') { Priced to your size, finish and quantity. }
-            @else { Sample price. Final price depends on size, finish and quantity. }
-            <button type="button" class="linkish" (click)="requestQuote()">Request a Quote for an exact figure.</button>
+            <button type="button" class="linkish" (click)="requestQuote()">Request a quotation for availability, size and finish options.</button>
           </p>
           <p class="buy__desc">{{ p.desc }} Light to move, comfortable to use, and suited to living rooms, verandas and cafes.</p>
 
@@ -175,7 +166,7 @@
               <li>
                 <a [routerLink]="['/products', r.slug]" class="rv">
                   <app-art [art]="r.image" [alt]="r.name" aspect="1 / 1" />
-                  <span><strong>{{ r.name }}</strong><em>{{ r.price ? ('₹ ' + r.price.toLocaleString('en-IN')) : 'Request a Quote' }}</em></span>
+                  <span><strong>{{ r.name }}</strong></span>
                 </a>
               </li>
             }

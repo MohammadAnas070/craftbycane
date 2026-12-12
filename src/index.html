@@ -10,8 +10,163 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- <link rel="icon" type="image/x-icon" href="favicon.ico"> -->
   <link rel="preload" as="image" href="assets/images/hero-swing.webp" type="image/webp">
+  <style>
+    #screen-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      background: #f8f5ef;
+      transition: opacity 0.5s cubic-bezier(.22,.61,.36,1), visibility 0.5s;
+    }
+    #screen-loader.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .screen-loader__inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 180px;
+    }
+    .screen-loader__table {
+      width: 150px;
+      height: 116px;
+      overflow: visible;
+    }
+    .screen-loader__top {
+      transform-origin: 90px 57px;
+      animation: screen-table-in 2.6s cubic-bezier(.22,.61,.36,1) infinite;
+    }
+    .screen-loader__left {
+      transform-origin: 52px 54px;
+      animation: screen-left-in 2.6s cubic-bezier(.22,.61,.36,1) infinite;
+    }
+    .screen-loader__right {
+      transform-origin: 128px 54px;
+      animation: screen-right-in 2.6s cubic-bezier(.22,.61,.36,1) infinite;
+    }
+    .screen-loader__rail {
+      transform-origin: 90px 94px;
+      animation: screen-rail-in 2.6s cubic-bezier(.22,.61,.36,1) infinite;
+    }
+    .screen-loader__hammer {
+      transform-origin: 82px 48px;
+      animation: screen-hammer-tap 2.6s ease-in-out infinite;
+    }
+    .screen-loader__grain {
+      fill: none;
+      stroke: rgba(116,78,45,.45);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-dasharray: 112;
+      animation: screen-grain 2.6s ease-in-out infinite;
+    }
+    .screen-loader__shadow {
+      fill: rgba(41,40,35,.13);
+      animation: screen-shadow 2.6s ease-in-out infinite;
+    }
+    .screen-loader__progress {
+      width: 132px;
+      height: 2px;
+      overflow: hidden;
+      background: rgba(183,139,90,.24);
+    }
+    .screen-loader__progress span {
+      display: block;
+      width: 42%;
+      height: 100%;
+      background: #8b6537;
+      animation: screen-progress 2.6s cubic-bezier(.22,.61,.36,1) infinite;
+    }
+    .screen-loader__text {
+      color: #6a655a;
+      font-family: Inter Variable, Segoe UI, sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    @keyframes screen-table-in {
+      0%,8% { opacity:0; transform:translateY(-24px) scaleX(.84); }
+      38%,88% { opacity:1; transform:none; }
+      100% { opacity:0; transform:translateY(-4px) scaleX(.96); }
+    }
+    @keyframes screen-left-in {
+      0%,24% { opacity:0; transform:translate(-18px,12px) rotate(5deg); }
+      52%,88% { opacity:1; transform:none; }
+      100% { opacity:0; transform:translateY(8px); }
+    }
+    @keyframes screen-right-in {
+      0%,24% { opacity:0; transform:translate(18px,12px) rotate(-5deg); }
+      52%,88% { opacity:1; transform:none; }
+      100% { opacity:0; transform:translateY(8px); }
+    }
+    @keyframes screen-rail-in {
+      0%,42% { opacity:0; transform:scaleX(.2); }
+      68%,88% { opacity:1; transform:none; }
+      100% { opacity:0; }
+    }
+    @keyframes screen-hammer-tap {
+      0%,18%,100% { opacity:0; transform:translate(18px,-28px) rotate(-18deg); }
+      26%,48% { opacity:1; }
+      38% { transform:translate(0,8px) rotate(8deg); }
+      44% { transform:translate(2px,4px) rotate(4deg); }
+      54%,76% { opacity:0; transform:translate(18px,-28px) rotate(-18deg); }
+    }
+    @keyframes screen-grain {
+      0%,30% { stroke-dashoffset:112; }
+      70%,88% { stroke-dashoffset:0; }
+      100% { stroke-dashoffset:-112; }
+    }
+    @keyframes screen-shadow {
+      0%,100% { opacity:.55; transform:scaleX(.82); }
+      50% { opacity:.9; transform:scaleX(1); }
+    }
+    @keyframes screen-progress {
+      0% { transform:translateX(-100%); }
+      70%,90% { transform:translateX(240%); }
+      100% { opacity:0; transform:translateX(240%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #screen-loader *,
+      #screen-loader { animation:none !important; transition-duration:.001ms !important; }
+    }
+  </style>
 </head>
 <body>
+  <div id="screen-loader" role="status" aria-label="Loading">
+    <div class="screen-loader__inner">
+      <svg class="screen-loader__table" viewBox="0 0 180 140" aria-hidden="true">
+        <defs>
+          <linearGradient id="screenWoodTop" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#d7ad78" />
+            <stop offset=".55" stop-color="#b98a58" />
+            <stop offset="1" stop-color="#9c7046" />
+          </linearGradient>
+          <linearGradient id="screenWoodLeg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#a97847" />
+            <stop offset="1" stop-color="#7e5534" />
+          </linearGradient>
+        </defs>
+        <ellipse class="screen-loader__shadow" cx="90" cy="120" rx="58" ry="7" />
+        <path class="screen-loader__top" d="M24 43 C24 38 28 35 34 35 H146 C152 35 156 38 156 43 L149 57 H31 Z" fill="url(#screenWoodTop)" />
+        <path class="screen-loader__grain" d="M39 45 C58 42 76 48 96 44 C116 40 132 46 144 43" />
+        <path class="screen-loader__left" d="M43 54 L62 54 L58 112 C58 116 54 119 50 119 C46 119 43 116 43 112 Z" fill="url(#screenWoodLeg)" />
+        <path class="screen-loader__right" d="M118 54 L137 54 L137 112 C137 116 134 119 130 119 C126 119 122 116 122 112 Z" fill="url(#screenWoodLeg)" />
+        <path class="screen-loader__rail" d="M55 89 C76 84 104 84 125 89 L122 99 C102 95 78 95 58 99 Z" fill="#91643d" />
+        <g class="screen-loader__hammer">
+          <rect x="77" y="10" width="7" height="38" rx="3.5" transform="rotate(32 80 29)" fill="#6f4a2f" />
+          <path d="M91 16 L124 37 C127 39 127 44 124 47 L118 52 L86 31 Z" fill="#b7afa1" />
+        </g>
+      </svg>
+      <div class="screen-loader__progress"><span></span></div>
+      <span class="screen-loader__text">Shaping each piece</span>
+    </div>
+  </div>
   <app-root></app-root>
 </body>
 </html>
