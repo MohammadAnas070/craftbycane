@@ -33,7 +33,7 @@ export class FaqComponent {
 
   constructor() {
     inject(Title).setTitle('FAQ | Crafted By Cane');
-    inject(Meta).updateTag({ name: 'description', content: 'Quick answers on customisation, materials, sizes, pricing, delivery and care for handwoven cane furniture.' });
+    inject(Meta).updateTag({ name: 'description', content: 'Quick answers on customisation, materials, sizes, delivery and care for handwoven cane furniture.' });
   }
 
   protected toggle(id: string): void {

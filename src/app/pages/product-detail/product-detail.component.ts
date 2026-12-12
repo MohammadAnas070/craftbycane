@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Meta, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { ART, ArtDef, CATEGORIES, categoryBySlug } from '../../core/data/categories';
-import { PRODUCTS, Product, categoryNameOf, formatPrice, productBySlug } from '../../core/data/products';
+import { PRODUCTS, Product, categoryNameOf, productBySlug } from '../../core/data/products';
 import { SITE, whatsappUrl } from '../../core/data/site';
 import { InquiryResult, InquiryService } from '../../core/services/inquiry.service';
 import { UiService } from '../../core/services/ui.service';
@@ -60,17 +60,12 @@ export class ProductDetailComponent implements OnDestroy {
   );
   protected readonly zoom = signal({ on: false, x: 50, y: 50 });
 
-  protected readonly priceText = computed(() => {
-    const p = this.p();
-    return p?.price ? formatPrice(p.price) : '';
-  });
-
   protected readonly waMessage = computed(() => {
     const p = this.p();
     if (!p) return '';
     const bits = [`finish ${this.finish()}`, `size ${this.size()}`, `quantity ${this.qty()}`];
     const note = this.note().trim();
-    return `Hello, I am interested in the ${p.name} (code ${p.code}), ${bits.join(', ')}.${note ? ` Note: ${note}.` : ''} Could you share the price and timeline?`;
+    return `Hello, I am interested in the ${p.name} (code ${p.code}), ${bits.join(', ')}.${note ? ` Note: ${note}.` : ''} Could you share the availability and timeline?`;
   });
   protected readonly waUrl = computed(() => whatsappUrl(this.waMessage()));
 

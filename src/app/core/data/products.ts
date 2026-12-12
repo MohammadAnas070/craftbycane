@@ -140,10 +140,3 @@ export const PRODUCTS: Product[] = ROWS.map((r, i) => {
 export const productBySlug = (slug: string | null | undefined) => PRODUCTS.find((p) => p.slug === slug);
 export const categoryNameOf = (p: Product) => CATEGORIES.find((c) => c.slug === p.category)?.name ?? '';
 
-export const formatPrice = (n: number) => '₹ ' + n.toLocaleString('en-IN');
-
-/** Quote-only items always sort to the end when sorting by price. */
-export function priceSortValue(p: Product, dir: 1 | -1): number {
-  if (p.priceType === 'quote') return dir === 1 ? Number.MAX_SAFE_INTEGER : -1;
-  return p.price ?? 0;
-}

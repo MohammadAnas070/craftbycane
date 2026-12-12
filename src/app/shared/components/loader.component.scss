@@ -1,0 +1,136 @@
+/* Crafted By Cane — furniture assembly loader */
+.loader {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+
+  /* ---- size variants ---- */
+  &--size-sm { --loader-size: 48px; }
+  &--size-md { --loader-size: 72px; }
+  &--size-lg { --loader-size: 110px; }
+
+  &__furniture {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__workbench { width: var(--loader-size); height: calc(var(--loader-size) * 0.78); overflow: visible; }
+  &__shadow { fill: rgba(41, 40, 35, 0.12); animation: shadow-breathe 2.8s ease-in-out infinite; }
+  &__table { transform-origin: 90px 120px; }
+  &__top { transform-origin: 90px 57px; animation: table-top-in 2.8s cubic-bezier(.22,.61,.36,1) infinite; }
+  &__grain { fill: none; stroke: rgba(116, 78, 45, 0.42); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 112; stroke-dashoffset: 112; animation: grain-in 2.8s ease-in-out infinite; }
+  &__leg--left { transform-origin: 52px 54px; animation: leg-left-in 2.8s cubic-bezier(.22,.61,.36,1) infinite; }
+  &__leg--right { transform-origin: 128px 54px; animation: leg-right-in 2.8s cubic-bezier(.22,.61,.36,1) infinite; }
+  &__rail { transform-origin: 90px 94px; animation: rail-in 2.8s cubic-bezier(.22,.61,.36,1) infinite; }
+  &__hammer { transform-origin: 82px 48px; animation: hammer-tap 2.8s ease-in-out infinite; }
+
+  .loader__text {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  &__progress {
+    width: calc(var(--loader-size) * 0.9);
+    height: 2px;
+    overflow: hidden;
+    background: rgba(183, 139, 90, 0.24);
+    border-radius: 2px;
+
+    span {
+      display: block;
+      width: 42%;
+      height: 100%;
+      background: var(--cane-dark);
+      animation: work-progress 2.8s cubic-bezier(.22,.61,.36,1) infinite;
+    }
+  }
+
+  /* ---- skeleton variant ---- */
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px;
+    min-width: 220px;
+    max-width: 100%;
+  }
+
+  .sk-line {
+    height: 10px;
+    border-radius: var(--radius);
+    background: linear-gradient(100deg, var(--sand) 30%, var(--ivory-2) 45%, var(--sand) 60%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.6s linear infinite;
+  }
+
+  .sk-line--long { width: 100%; }
+  .sk-line--short { width: 55%; }
+
+  .sk-block {
+    width: 100%;
+    height: 140px;
+    border-radius: var(--radius);
+    background: linear-gradient(100deg, var(--sand) 30%, var(--ivory-2) 45%, var(--sand) 60%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.6s linear infinite;
+  }
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .loader__workbench *, .loader__progress span,
+    .sk-line, .sk-block {
+      animation: none !important;
+    }
+    .loader__progress span { width: 70%; }
+  }
+}
+
+@keyframes table-top-in {
+  0%, 8% { opacity: 0; transform: translateY(-24px) scaleX(.84); }
+  38%, 88% { opacity: 1; transform: translateY(0) scaleX(1); }
+  100% { opacity: 0; transform: translateY(-4px) scaleX(.96); }
+}
+@keyframes leg-left-in {
+  0%, 24% { opacity: 0; transform: translateX(-18px) translateY(12px) rotate(5deg); }
+  52%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(8px); }
+}
+@keyframes leg-right-in {
+  0%, 24% { opacity: 0; transform: translateX(18px) translateY(12px) rotate(-5deg); }
+  52%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(8px); }
+}
+@keyframes rail-in {
+  0%, 42% { opacity: 0; transform: scaleX(.2); }
+  68%, 88% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; }
+}
+@keyframes grain-in {
+  0%, 30% { stroke-dashoffset: 112; }
+  70%, 88% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -112; }
+}
+@keyframes hammer-tap {
+  0%, 18%, 100% { transform: translate(18px, -28px) rotate(-18deg); opacity: 0; }
+  26%, 48% { opacity: 1; }
+  38% { transform: translate(0, 8px) rotate(8deg); }
+  44% { transform: translate(2px, 4px) rotate(4deg); }
+  54%, 76% { transform: translate(18px, -28px) rotate(-18deg); opacity: 0; }
+}
+@keyframes shadow-breathe {
+  0%, 100% { opacity: .55; transform: scaleX(.82); }
+  50% { opacity: .9; transform: scaleX(1); }
+}
+@keyframes work-progress {
+  0% { transform: translateX(-100%); }
+  70%, 90% { transform: translateX(240%); }
+  100% { transform: translateX(240%); opacity: 0; }
+}

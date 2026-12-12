@@ -7,7 +7,9 @@
 .cats__track {
   --gap: 22px;
   --card: min(260px, 72vw);
-  display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  display: flex; gap: var(--gap); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+  touch-action: pan-y pinch-zoom;
   padding: 6px max(var(--gutter), calc((100% - 1160px) / 2)) 14px;
   scroll-padding-inline: max(var(--gutter), calc((100% - 1160px) / 2));
   &::-webkit-scrollbar { display: none; }

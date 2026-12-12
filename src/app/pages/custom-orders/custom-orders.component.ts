@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
-import { BUDGET_OPTIONS, FINISH_SWATCHES, PRODUCT_TYPE_OPTIONS } from '../../core/data/content';
+import { FINISH_SWATCHES, PRODUCT_TYPE_OPTIONS } from '../../core/data/content';
 import { whatsappUrl } from '../../core/data/site';
 import { InquiryResult, InquiryService } from '../../core/services/inquiry.service';
 import { cut, photo } from '../../core/data/images';
@@ -31,13 +31,12 @@ export class CustomOrdersComponent implements OnDestroy {
   protected readonly sideImg = photo('cane-handmade', 16);
   protected readonly crumbs = [{ label: 'Home', link: '/' }, { label: 'Custom orders' }];
   protected readonly types = PRODUCT_TYPE_OPTIONS;
-  protected readonly budgets = BUDGET_OPTIONS;
   protected readonly swatches = FINISH_SWATCHES;
   protected readonly wa = whatsappUrl('Hello Crafted By Cane, I would like to talk about a custom piece.');
 
   protected readonly steps = [
     { n: '01', title: 'Share your idea', text: 'Tell us what you would like made, with sizes if you have them.' },
-    { n: '02', title: 'Get a quotation', text: 'We confirm what is possible and share a price and timeline.' },
+    { n: '02', title: 'Get a quotation', text: 'We confirm what is possible and share availability and timeline.' },
     { n: '03', title: 'Approve the plan', text: 'Review the sample drawing, finish and quantity.' },
     { n: '04', title: 'We build it', text: 'Your piece is woven, finished and checked by hand.' },
   ];
@@ -50,7 +49,6 @@ export class CustomOrdersComponent implements OnDestroy {
     depth: new FormControl('', { nonNullable: true }),
     height: new FormControl('', { nonNullable: true }),
     finish: new FormControl('Natural', { nonNullable: true }),
-    budget: new FormControl('', { nonNullable: true }),
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     phone: new FormControl('', { nonNullable: true, validators: [phoneValidator] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, emailValidator] }),
@@ -121,7 +119,6 @@ export class CustomOrdersComponent implements OnDestroy {
         { label: 'Quantity', value: String(v.quantity ?? '') },
         { label: 'Dimensions (cm)', value: dims },
         { label: 'Preferred finish', value: v.finish },
-        { label: 'Budget range', value: v.budget },
         { label: 'Reference images', value: this.uploads().length ? `${this.uploads().length} image(s) attached by me separately: ${this.uploads().map((u) => u.name).join(', ')}` : '' },
         { label: 'Name', value: v.name }, { label: 'Phone', value: v.phone }, { label: 'Email', value: v.email },
         { label: 'Message', value: v.message },

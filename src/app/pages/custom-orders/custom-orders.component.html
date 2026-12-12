@@ -66,15 +66,6 @@
           </fieldset>
 
           <div class="field">
-            <label for="co-budget">Budget range <span class="opt">(optional)</span></label>
-            <select id="co-budget" class="select" formControlName="budget">
-              <option value="">Select a range</option>
-              @for (b of budgets; track b) { <option [value]="b">{{ b }}</option> }
-            </select>
-            <p class="field-hint">Helps us suggest suitable materials. Not a commitment.</p>
-          </div>
-
-          <div class="field">
             <span class="field__label">Reference images <span class="opt">(optional)</span></span>
             <div class="drop" [class.is-drag]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
               <app-icon name="upload" [s]="22" />

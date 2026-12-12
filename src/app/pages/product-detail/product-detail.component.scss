@@ -28,10 +28,6 @@
 .buy__title { margin-top: 16px; font-size: clamp(40px, 4.4vw, 58px); line-height: 1.02; }
 .buy__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; font-size: 13px; }
 .buy__sep { width: 1px; height: 14px; background: var(--line); }
-.buy__price { display: flex; align-items: baseline; gap: 12px; margin-top: 26px; }
-.buy__pre { font-size: 14px; color: var(--charcoal); }
-.buy__amt { font-family: var(--font-serif); font-size: 40px; font-weight: 500; color: var(--forest); line-height: 1; }
-.buy__amt--quote { color: var(--terracotta); font-size: 34px; }
 .buy__note { margin-top: 10px; max-width: 52ch; font-size: 12.5px; color: var(--ink-muted); line-height: 1.55; }
 .linkish { color: var(--terracotta); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .buy__desc { margin: 22px 0 0; padding-bottom: 26px; border-bottom: 1px solid var(--sand-2); max-width: 56ch; font-size: 15.5px; line-height: 1.75; }

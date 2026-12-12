@@ -80,10 +80,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     { q: 'Can you repeat a design in batches?', a: 'Yes. We can repeat a confirmed design across a batch. Timelines are confirmed per order.' },
     { q: 'Do you supply for gifting and retail?', a: 'Yes. Tell us the quantity and the pieces you are interested in and we will respond with a quotation.' },
   ] },
-  { id: 'pricing', title: 'Pricing and quotations', items: [
-    { q: 'Why do some products say Request a Quote?', a: 'Pieces that depend heavily on size, finish or quantity are quoted individually, so the price you see is always honest.' },
-    { q: 'What does "Starting at" mean?', a: 'It is the lowest price for the smallest standard size and finish. The final price depends on size, finish and quantity.' },
-    { q: 'Are the prices on this site final?', a: 'Prices shown here are sample prices until the business confirms them. Your quotation is the exact figure.' },
+  { id: 'quotations', title: 'Quotations and orders', items: [
     { q: 'Do I need an account to ask for a quote?', a: 'No. You can send a request through the form or message us on WhatsApp. No login and no payment details are required.' },
   ] },
   { id: 'delivery', title: 'Delivery and shipping', items: [
@@ -212,7 +209,7 @@ export const POLICIES: Policy[] = [
   ] },
   { slug: 'terms', title: 'Terms', sections: [
     { id: 'use', heading: 'Using this site', text: 'Add the terms under which visitors may use the site and its content.' },
-    { id: 'quotes', heading: 'Quotations and orders', text: 'Explain that prices shown are indicative and a quotation confirms the final price, timeline and terms.' },
+    { id: 'quotes', heading: 'Quotations and orders', text: 'Explain how quotations confirm availability, timeline and terms.' },
     { id: 'content', heading: 'Content and images', text: 'State how product photography and text may be used.' },
     { id: 'liability', heading: 'Liability', text: 'Add liability wording approved by the business or its legal adviser.' },
   ] },
@@ -236,7 +233,6 @@ export const policyBySlug = (slug: string | null | undefined) => POLICIES.find((
 export const SEARCH_SUGGESTIONS = ['Armchair', 'Pendant lamp', 'Swing', 'Basket'];
 
 export const PRODUCT_TYPE_OPTIONS = ['Chair or armchair', 'Table', 'Swing or jhula', 'Lamp or pendant', 'Storage or basket', 'Screen or divider', 'Mirror or wall decor', 'Something else'];
-export const BUDGET_OPTIONS = ['Under ₹ 5,000', '₹ 5,000 – ₹ 15,000', '₹ 15,000 – ₹ 40,000', '₹ 40,000 and above', 'Not sure yet'];
 export const INQUIRY_TYPES = ['General question', 'Product inquiry', 'Custom order', 'Bulk or trade', 'Feedback'];
 export const FINISH_SWATCHES = [
   { name: 'Natural', color: '#d4b48a' },
