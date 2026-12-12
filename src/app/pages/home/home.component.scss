@@ -7,15 +7,53 @@
 .cats__track {
   --gap: 22px;
   --card: min(260px, 72vw);
-  display: flex; gap: var(--gap); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 12px 0 18px;
+  scrollbar-width: none;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
   overscroll-behavior-inline: contain;
-  touch-action: pan-y pinch-zoom;
-  padding: 6px max(var(--gutter), calc((100% - 1160px) / 2)) 14px;
-  scroll-padding-inline: max(var(--gutter), calc((100% - 1160px) / 2));
+  cursor: grab;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  &:active { cursor: grabbing; }
+  scroll-padding-inline: 0;
   &::-webkit-scrollbar { display: none; }
 }
+.cats__loop {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+.cat__media,
+.cat__media app-art,
+.cat__media app-art ::ng-deep img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.cats__set {
+  display: flex;
+  flex: none;
+  gap: var(--gap);
+  padding-right: var(--gap);
+}
 @media (min-width: 1024px) { .cats__track { --card: calc((min(1160px, 100vw - 2 * var(--gutter)) - 3 * var(--gap)) / 4); } }
-.cat { flex: 0 0 var(--card); scroll-snap-align: start; display: block; }
+.cat {
+  flex: 0 0 var(--card);
+  scroll-snap-align: center;
+  display: block;
+  transform: scale(.88);
+  opacity: .72;
+  transition: transform 0.65s var(--ease), opacity 0.65s var(--ease);
+  &.is-active {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
 .cat__media { overflow: hidden; border-radius: var(--radius); transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease); }
 .cat__media app-art ::ng-deep img { transition: transform 0.9s var(--ease), opacity 0.5s; }
 .cat:hover .cat__media { box-shadow: var(--shadow); transform: translateY(-4px); }
