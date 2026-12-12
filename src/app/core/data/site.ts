@@ -8,7 +8,7 @@ export const SITE = {
   whatsapp: '9925721088',
   email: 'nadiransari829@gmail.com',
   address: 'Anjali Char Rasta, opposite IOC petrol pump, Bhatta, Paldi, Ahmedabad, Gujarat 380007',
-  location: { lat: 23.004893110409572, lng: 72.55236450417016 },
+  location: { lat: 23.004972901551746, lng: 72.5523438037246 },
   hours: 'Mon–Sat: 10 AM–7 PM, Sun: 10 AM–2 PM',
   placeholders: {
     phone: '9925721088',

@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CATEGORIES } from '../../core/data/categories';
 import { cut, photo } from '../../core/data/images';
@@ -21,12 +21,20 @@ import { Title, Meta } from '@angular/platform-browser';
   styleUrl: './home.component.scss',
 })
 export class HomeComponent implements AfterViewInit, OnDestroy {
-  private readonly zone = inject(NgZone);
-  private carouselTimer: ReturnType<typeof setInterval> | null = null;
   private carouselObserver?: IntersectionObserver;
-  private visibilityListener?: () => void;
   private carouselVisible = false;
-  private carouselPaused = false;
+  private carouselFrame = 0;
+  private carouselLastTime = 0;
+  private carouselCopyWidth = 0;
+  private carouselResizeObserver?: ResizeObserver;
+  private carouselDragging = false;
+  private carouselDragStartX = 0;
+  private carouselDragStartScroll = 0;
+  private carouselDragMoved = false;
+  private carouselCards: HTMLElement[] = [];
+  private carouselActiveCard: HTMLElement | null = null;
+  private carouselActiveLastUpdate = 0;
+  protected readonly activeCategory = signal(0);
 
   constructor() {
     inject(Title).setTitle('Crafted By Cane | Handmade cane furniture and decor');
@@ -40,31 +48,66 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
 
   /* category carousel */
   private readonly track = viewChild<ElementRef<HTMLElement>>('track');
-  protected readonly atStart = signal(true);
+  private readonly loop = viewChild<ElementRef<HTMLElement>>('loop');
+  protected readonly atStart = signal(false);
   protected readonly atEnd = signal(false);
 
   protected scrollTrack(dir: 1 | -1): void {
     const el = this.track()?.nativeElement;
-    if (!el) return;
-    const card = el.querySelector<HTMLElement>('.cat');
-    const step = (card?.offsetWidth ?? 240) + 22;
-    const next = el.scrollLeft + dir * step;
-    const max = el.scrollWidth - el.clientWidth;
+    const card = el?.querySelector<HTMLElement>('.cat');
+    if (!el || !card) return;
+    const step = card.offsetWidth + 22;
+    this.clearActiveCategory();
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+    this.normalizeScrollPosition();
+    setTimeout(() => this.updateActiveCategory(true), 220);
+  }
 
-    if (dir === 1 && next > max - 8) {
-      el.scrollTo({ left: 0, behavior: 'smooth' });
-    } else if (dir === -1 && next < 8) {
-      el.scrollTo({ left: max, behavior: 'smooth' });
-    } else {
-      el.scrollTo({ left: next, behavior: 'smooth' });
-    }
+  protected onCarouselPointerDown(e: PointerEvent): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = this.track()?.nativeElement;
+    if (!el) return;
+    this.carouselDragging = true;
+    this.carouselDragMoved = false;
+    this.carouselDragStartX = e.clientX;
+    this.carouselDragStartScroll = el.scrollLeft;
+    this.clearActiveCategory();
+    el.setPointerCapture(e.pointerId);
+  }
+
+  protected onCarouselPointerMove(e: PointerEvent): void {
+    if (!this.carouselDragging) return;
+    e.preventDefault();
+    const delta = e.clientX - this.carouselDragStartX;
+    if (Math.abs(delta) > 4) this.carouselDragMoved = true;
+    const el = this.track()?.nativeElement;
+    if (!el) return;
+    el.scrollLeft = this.carouselDragStartScroll - delta;
+    this.normalizeScrollPosition();
+  }
+
+  protected onCarouselPointerUp(e: PointerEvent): void {
+    if (!this.carouselDragging) return;
+    this.carouselDragging = false;
+    const track = e.currentTarget as HTMLElement;
+    if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
+    this.snapToNearestCard();
+    setTimeout(() => { this.carouselDragMoved = false; }, 80);
+  }
+
+  protected onCarouselWheel(e: WheelEvent): void {
+    this.clearActiveCategory();
+  }
+
+  protected onCategoryClick(e: Event): void {
+    if (!this.carouselDragMoved) return;
+    e.preventDefault();
+    e.stopPropagation();
   }
 
   protected onTrackScroll(): void {
-    const el = this.track()?.nativeElement;
-    if (!el) return;
-    this.atStart.set(el.scrollLeft < 8);
-    this.atEnd.set(el.scrollLeft + el.clientWidth >= el.scrollWidth - 8);
+    this.normalizeScrollPosition();
+    this.updateActiveCategory(false);
   }
 
   ngAfterViewInit(): void {
@@ -75,31 +118,121 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     const section = this.track()?.nativeElement.closest('.cats');
     if (section) this.carouselObserver.observe(section);
 
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.zone.runOutsideAngular(() => {
-        this.carouselTimer = setInterval(() => {
-          if (!this.carouselVisible || this.carouselPaused || document.hidden) return;
-          this.zone.run(() => this.scrollTrack(1));
-        }, 3200);
-      });
+    const el = this.track()?.nativeElement;
+    if (el) {
+      this.carouselResizeObserver = new ResizeObserver(() => this.updateCarouselLayout());
+      this.carouselResizeObserver.observe(el);
+      this.updateCarouselLayout();
     }
 
-    const onVisibility = () => {
-      if (document.hidden) this.carouselPaused = true;
-      else this.carouselPaused = false;
-    };
-    this.visibilityListener = onVisibility;
-    document.addEventListener('visibilitychange', this.visibilityListener);
+    this.carouselLastTime = performance.now();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.carouselFrame = requestAnimationFrame((time) => this.runCarousel(time));
+    }
   }
 
   ngOnDestroy(): void {
-    if (this.carouselTimer) clearInterval(this.carouselTimer);
+    cancelAnimationFrame(this.carouselFrame);
     this.carouselObserver?.disconnect();
-    if (this.visibilityListener) document.removeEventListener('visibilitychange', this.visibilityListener);
+    this.carouselResizeObserver?.disconnect();
+  }
+
+  private runCarousel(time: number): void {
+    const el = this.track()?.nativeElement;
+    if (el && this.carouselVisible && !document.hidden && !this.carouselDragging) {
+      const elapsed = Math.min(32, time - this.carouselLastTime);
+      el.scrollLeft += elapsed * 0.055;
+      this.normalizeScrollPosition();
+      this.updateActiveCategory(false);
+    }
+    this.carouselLastTime = time;
+    this.carouselFrame = requestAnimationFrame((nextTime) => this.runCarousel(nextTime));
   }
 
   protected pauseCarousel(paused: boolean): void {
-    this.carouselPaused = paused;
+    this.carouselDragging = paused;
+  }
+
+  private updateCarouselLayout(): void {
+    const el = this.loop()?.nativeElement;
+    const viewport = this.track()?.nativeElement;
+    const sets = el ? Array.from(el.querySelectorAll<HTMLElement>('.cats__set')) : [];
+    if (!el || !viewport || sets.length < 2) return;
+    this.carouselCards = Array.from(el.querySelectorAll<HTMLElement>('.cat'));
+    this.carouselCopyWidth = sets[1].offsetLeft - sets[0].offsetLeft;
+    if (!viewport.dataset['carouselInitialized']) {
+      const card = sets[1].querySelector<HTMLElement>('.cat');
+      if (card) {
+        viewport.scrollLeft = sets[1].offsetLeft + card.offsetWidth / 2 - viewport.clientWidth / 2;
+        viewport.dataset['carouselInitialized'] = 'true';
+      }
+    }
+  }
+
+  private clearActiveCategory(): void {
+    if (this.carouselActiveCard) this.carouselActiveCard.classList.remove('is-active');
+  }
+
+  private normalizeScrollPosition(): void {
+    const el = this.track()?.nativeElement;
+    if (!el || !this.carouselCopyWidth) return;
+    if (el.scrollLeft >= this.carouselCopyWidth * 2.25) {
+      el.scrollLeft -= this.carouselCopyWidth;
+    } else if (el.scrollLeft < this.carouselCopyWidth * 0.75) {
+      el.scrollLeft += this.carouselCopyWidth;
+    }
+  }
+
+  private snapToNearestCard(): void {
+    const el = this.track()?.nativeElement;
+    if (!el || !this.carouselCards.length) return;
+    const center = el.scrollLeft + el.clientWidth / 2;
+    let nearestIndex = -1;
+    let distance = Number.POSITIVE_INFINITY;
+    this.carouselCards.forEach((card, index) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const nextDistance = Math.abs(cardCenter - center);
+      if (nextDistance < distance) {
+        distance = nextDistance;
+        nearestIndex = index;
+      }
+    });
+    if (nearestIndex < 0) return;
+    const nearest = this.carouselCards[nearestIndex];
+    el.scrollTo({
+      left: nearest.offsetLeft - (el.clientWidth - nearest.offsetWidth) / 2,
+      behavior: 'smooth',
+    });
+  }
+
+  private updateActiveCategory(force = true): void {
+    const now = performance.now();
+    if (!force && now - this.carouselActiveLastUpdate < 80) return;
+    this.carouselActiveLastUpdate = now;
+    const viewport = this.track()?.nativeElement;
+    if (!viewport || !this.carouselCards.length) return;
+    const viewportRect = viewport.getBoundingClientRect();
+    const center = viewportRect.left + viewportRect.width / 2;
+    let nearest = 0;
+    let distance = Number.POSITIVE_INFINITY;
+    let nearestCardIndex = -1;
+    this.carouselCards.forEach((card, cardIndex) => {
+      const rect = card.getBoundingClientRect();
+      const cardCenter = rect.left + rect.width / 2;
+      const nextDistance = Math.abs(cardCenter - center);
+      if (nextDistance < distance) {
+        distance = nextDistance;
+        nearest = Number(card.dataset['categoryIndex'] ?? 0);
+        nearestCardIndex = cardIndex;
+      }
+    });
+    const nearestCard = nearestCardIndex >= 0 ? this.carouselCards[nearestCardIndex] : null;
+    if (nearestCard && nearestCard !== this.carouselActiveCard) {
+      this.carouselActiveCard?.classList.remove('is-active');
+      nearestCard.classList.add('is-active');
+      this.carouselActiveCard = nearestCard;
+    }
+    if (this.activeCategory() !== nearest) this.activeCategory.set(nearest);
   }
 
   /* featured products */

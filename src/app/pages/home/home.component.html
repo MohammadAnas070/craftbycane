@@ -17,21 +17,28 @@
   <div class="cats__track"
        #track
        (scroll)="onTrackScroll()"
-       (mouseenter)="pauseCarousel(true)"
-       (mouseleave)="pauseCarousel(false)"
-       (focusin)="pauseCarousel(true)"
-       (focusout)="pauseCarousel(false)"
+       (pointerdown)="onCarouselPointerDown($event)"
+       (pointermove)="onCarouselPointerMove($event)"
+       (pointerup)="onCarouselPointerUp($event)"
+       (pointercancel)="onCarouselPointerUp($event)"
+       (wheel)="onCarouselWheel($event)"
        tabindex="-1">
-    @for (c of categories; track c.slug; let i = $index) {
-      <a class="cat" [routerLink]="['/categories', c.slug]" [appReveal]="i * 70">
-        <div class="cat__media"><app-art [art]="c.art" [alt]="c.name" aspect="4 / 5" /></div>
-        <div class="cat__row">
-          <h3 class="cat__name">{{ c.name }}</h3>
-          <span class="cat__go"><app-icon name="arrow-right" [s]="15" /></span>
+    <div class="cats__loop" #loop>
+      @for (copy of [0, 1, 2]; track copy) {
+        <div class="cats__set">
+          @for (c of categories; track c.slug; let i = $index) {
+            <a class="cat" [attr.data-category-index]="i" [routerLink]="['/categories', c.slug]" [appReveal]="i * 70" (click)="onCategoryClick($event)" draggable="false">
+              <div class="cat__media"><app-art [art]="c.art" [alt]="c.name" aspect="4 / 5" /></div>
+              <div class="cat__row">
+                <h3 class="cat__name">{{ c.name }}</h3>
+                <span class="cat__go"><app-icon name="arrow-right" [s]="15" /></span>
+              </div>
+              <p class="cat__blurb">{{ c.blurb }}</p>
+            </a>
+          }
         </div>
-        <p class="cat__blurb">{{ c.blurb }}</p>
-      </a>
-    }
+      }
+    </div>
   </div>
 </section>
 
