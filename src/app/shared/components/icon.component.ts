@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, Input, computed, signal } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, OnChanges, Renderer2, inject, signal, ViewChild } from '@angular/core';
+
 
 /** Inline stroke icons (24px grid). Paths are static constants, never user input. */
 const PATHS: Record<string, string> = {
@@ -44,21 +43,53 @@ const PATHS: Record<string, string> = {
   trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
 };
 
+/** Parses the static markup above into [tag, attrs] pairs so icons render without innerHTML. */
+const PARSED = new Map<string, [string, [string, string][]][]>();
+function parts(name: string): [string, [string, string][]][] {
+  let hit = PARSED.get(name);
+  if (!hit) {
+    hit = [...(PATHS[name] ?? '').matchAll(/<(\w+)([^>]*?)\/>/g)].map((m) => [
+      m[1],
+      [...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map((a): [string, string] => [a[1], a[2]]),
+    ]);
+    PARSED.set(name, hit);
+  }
+  return hit;
+}
+
+/*
+ * The shapes are created through the renderer instead of [innerHTML]: the server DOM (domino)
+ * does not implement innerHTML on SVG elements, and that error aborted server rendering,
+ * leaving prerendered pages without their headings and text.
+ */
 @Component({
   selector: 'app-icon',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" fill="none" stroke="currentColor" [attr.stroke-width]="stroke" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" [innerHTML]="html()"></svg>`,
+  template: `<svg #svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" fill="none" stroke="currentColor" [attr.stroke-width]="stroke" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"></svg>`,
   styles: [':host { display: inline-flex; line-height: 0; flex: none; }'],
 })
-export class IconComponent {
-  private readonly san = inject(DomSanitizer);
-  private readonly _name = signal('');
+export class IconComponent implements OnChanges {
+  private readonly renderer = inject(Renderer2);
+  @ViewChild('svg', { static: true }) private svg!: ElementRef<SVGElement>;
   readonly size = signal(18);
 
-  @Input({ required: true }) set name(v: string) { this._name.set(v); }
+  private _name = '';
+  @Input({ required: true }) set name(v: string) { this._name = v; }
   @Input() set s(v: number) { this.size.set(v); }
   @Input() stroke = 1.6;
 
-  readonly html = computed<SafeHtml>(() => this.san.bypassSecurityTrustHtml(PATHS[this._name()] ?? ''));
+  ngOnChanges(): void {
+    this.draw(this._name);
+  }
+
+  private draw(name: string): void {
+    const svg = this.svg.nativeElement;
+    while (svg.firstChild) this.renderer.removeChild(svg, svg.firstChild);
+    for (const [tag, attrs] of parts(name)) {
+      const el = this.renderer.createElement(tag, 'svg');
+      for (const [k, v] of attrs) this.renderer.setAttribute(el, k, v);
+      this.renderer.appendChild(svg, el);
+    }
+  }
 }

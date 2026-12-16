@@ -65,6 +65,7 @@ export class LightboxComponent {
 
   constructor() {
     effect(() => {
+      if (typeof document === 'undefined') return; // server render: no DOM scroll lock
       if (this.open()) {
         this.opener = document.activeElement as HTMLElement | null;
         document.body.style.overflow = 'hidden';

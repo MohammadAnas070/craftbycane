@@ -5,11 +5,12 @@
     "ng": "ng",
     "start": "ng serve",
     "generate:seo": "node scripts/generate_seo.mjs",
+    "verify:seo": "node scripts/verify_seo.mjs",
     "prebuild": "npm run generate:seo",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:web_cane": "node dist/web_cane/server/server.mjs"
+    "serve:static": "node dist/web_cane/server/server.mjs"
   },
   "private": true,
   "dependencies": {
