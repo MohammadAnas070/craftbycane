@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit, computed, signal } from '@angular/core';
 import { inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CATEGORIES } from '../../core/data/categories';
 import { EMPTY_FILTERS, FilterState, SORT_OPTIONS, SortKey, applyFilters, hasFilters } from '../../core/data/product-filters';
 import { PRODUCTS } from '../../core/data/products';
@@ -13,7 +14,7 @@ import { CtaBandComponent, PageHeroComponent } from '../../shared/components/sma
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [PageHeroComponent, ArtComponent, IconComponent, ProductGridComponent, FilterPanelComponent, CtaBandComponent],
+  imports: [RouterLink, PageHeroComponent, ArtComponent, IconComponent, ProductGridComponent, FilterPanelComponent, CtaBandComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products.component.html',
   styleUrl: './products.component.scss',
@@ -21,6 +22,7 @@ import { CtaBandComponent, PageHeroComponent } from '../../shared/components/sma
 export class ProductsComponent implements OnInit {
   protected readonly categories = CATEGORIES;
   protected readonly sorts = SORT_OPTIONS;
+  protected readonly index = CATEGORIES.map((c) => ({ slug: c.slug, name: c.name, items: PRODUCTS.filter((p) => p.category === c.slug) }));
   protected readonly mosaic = [cut('cane-handmade', 3, 'sand'), cut('lamp', 9), cut('zula-furniture', 1)];
   protected readonly crumbs = [{ label: 'Home', link: '/' }, { label: 'Products' }];
 

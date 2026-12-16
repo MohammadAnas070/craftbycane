@@ -36,3 +36,13 @@
 .dw__top h2 { font-size: 30px; }
 .dw__body { flex: 1; overflow-y: auto; padding: 4px 24px 24px; }
 .dw__foot { padding: 16px 24px; border-top: 1px solid var(--line); }
+
+.index { border-top: 1px solid var(--sand-2); }
+.index h2 { font-size: clamp(24px, 3vw, 32px); margin-bottom: 24px; }
+.index__grid { display: grid; gap: 28px 32px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.index h3 { font-size: 17px; margin-bottom: 10px; }
+.index ul { display: grid; gap: 6px; }
+.index a { color: var(--ink-muted); font-size: 14px; transition: color 0.2s; }
+.index a:hover { color: var(--terracotta); }
+.index h3 a { color: var(--charcoal); }
+.index__all { margin-top: 24px; font-size: 14px; }

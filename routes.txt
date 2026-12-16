@@ -85,3 +85,6 @@
 /journal/a-day-at-the-workshop
 /journal/warm-lighting-with-woven-pendants
 /journal/why-we-still-weave-by-hand
+/search
+/wishlist
+/not-found

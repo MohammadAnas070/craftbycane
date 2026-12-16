@@ -1,57 +1,83 @@
-import { APP_BASE_HREF } from '@angular/common';
-import { CommonEngine } from '@angular/ssr';
 import express from 'express';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { readFileSync } from 'node:fs';
-import bootstrap from './src/main.server';
 
-// The Express app is exported so that it can be used by serverless Functions.
+/**
+ * Tiny static server for the prerendered site (Angular SSG output in dist/web_cane/browser).
+ * Nothing is rendered per request: every public page already exists as <route>/index.html.
+ * What it adds on top of plain file serving is what search engines care about:
+ *   - one canonical host and protocol (301 from www and from http)
+ *   - one canonical path shape (301 from /about/ and /index.html to /about and /)
+ *   - a real 404 status for unknown URLs, with the prerendered "not found" page as the body
+ *
+ * Any static host (Netlify, Cloudflare Pages, nginx, ...) can serve the same folder instead;
+ * see SEO-REPORT.md for the equivalent rules.
+ */
+const CANONICAL_HOST = process.env['CANONICAL_HOST'] ?? 'designcane.com';
+
 export function app(): express.Express {
   const server = express();
   const serverDistFolder = dirname(fileURLToPath(import.meta.url));
   const browserDistFolder = resolve(serverDistFolder, '../browser');
-  const indexHtml = join(serverDistFolder, 'index.server.html');
 
-  const commonEngine = new CommonEngine();
-  let knownRoutes = new Set<string>();
-  try {
-    knownRoutes = new Set(readFileSync(resolve(process.cwd(), 'routes.txt'), 'utf8').split(/\r?\n/).filter(Boolean));
-  } catch {
-    knownRoutes = new Set(['/']);
-  }
+  server.disable('x-powered-by');
+  server.set('trust proxy', true);
 
-  server.set('view engine', 'html');
-  server.set('views', browserDistFolder);
+  // Host / protocol canonicalisation (production host only; localhost is left alone).
+  server.use((req, res, next) => {
+    const host = (req.headers.host ?? '').toLowerCase().split(':')[0];
+    const isLocal = host === 'localhost' || host === '127.0.0.1';
+    const wrongHost = host === `www.${CANONICAL_HOST}`;
+    const insecure = !isLocal && req.protocol === 'http';
+    if (wrongHost || insecure) {
+      res.redirect(301, `https://${wrongHost ? CANONICAL_HOST : host}${req.originalUrl}`);
+      return;
+    }
+    next();
+  });
 
-  server.get('/robots.txt', (_req, res) => res.sendFile(join(browserDistFolder, 'assets/robots.txt')));
-  server.get('/sitemap.xml', (_req, res) => res.sendFile(join(browserDistFolder, 'assets/sitemap.xml')));
+  // Path canonicalisation: no trailing slash, no /index.html.
+  server.use((req, res, next) => {
+    const query = req.originalUrl.slice(req.path.length);
+    if (req.path.endsWith('/index.html')) {
+      res.redirect(301, (req.path.slice(0, -'index.html'.length).replace(/\/+$/, '') || '/') + query);
+      return;
+    }
+    if (req.path.length > 1 && req.path.endsWith('/')) {
+      res.redirect(301, req.path.replace(/\/+$/, '') + query);
+      return;
+    }
+    next();
+  });
 
-  // Example Express Rest API endpoints
-  // server.get('/api/**', (req, res) => { });
-  // Serve static files from /browser
-  server.get('*.*', express.static(browserDistFolder, {
-    maxAge: '1y'
-  }));
+  // Files: hashed bundles are immutable; images and other assets get a shorter cache.
+  server.use(
+    express.static(browserDistFolder, {
+      index: false,
+      redirect: false,
+      setHeaders: (res, filePath) => {
+        if (/[\\/]assets[\\/]/.test(filePath) || /[\\/]favicon\./.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=2592000');
+        } else if (/\.(js|css|woff2?)$/.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (/(robots\.txt|sitemap\.xml)$/.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=3600');
+        }
+      },
+    }),
+  );
 
-  // All regular routes use the Angular engine
-  server.get('*', (req, res, next) => {
-    const { protocol, originalUrl, baseUrl, headers } = req;
-    const unknownRoute = req.path !== '/not-found' && !knownRoutes.has(req.path);
-
-    commonEngine
-      .render({
-        bootstrap,
-        documentFilePath: indexHtml,
-        url: `${protocol}://${headers.host}${originalUrl}`,
-        publicPath: browserDistFolder,
-        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }],
-      })
-      .then((html) => {
-        if (unknownRoute || req.path === '/not-found') res.status(404);
-        res.send(html);
-      })
-      .catch((err) => next(err));
+  // Pages: /about -> about/index.html. Unknown paths get the prerendered 404 page.
+  server.get('*', (req, res) => {
+    const file = join(browserDistFolder, req.path === '/' ? '' : req.path, 'index.html');
+    const safe = resolve(file).startsWith(browserDistFolder) && !req.path.includes('..');
+    res.setHeader('Cache-Control', 'no-cache');
+    if (safe && req.path !== '/not-found' && existsSync(file)) {
+      res.sendFile(file);
+      return;
+    }
+    res.status(404).sendFile(join(browserDistFolder, 'not-found', 'index.html'));
   });
 
   return server;
@@ -59,11 +85,8 @@ export function app(): express.Express {
 
 function run(): void {
   const port = process.env['PORT'] || 4000;
-
-  // Start up the Node server
-  const server = app();
-  server.listen(port, () => {
-    console.log(`Node Express server listening on http://localhost:${port}`);
+  app().listen(port, () => {
+    console.log(`Static server for the prerendered site listening on http://localhost:${port}`);
   });
 }
 

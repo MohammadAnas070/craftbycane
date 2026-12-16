@@ -41,6 +41,24 @@
   </div>
 </section>
 
+<!-- plain-link index of the whole range: every piece stays reachable even before "Load more" is used -->
+<section class="section--tight index" aria-labelledby="index-h">
+  <div class="container">
+    <h2 id="index-h">Browse every piece by collection</h2>
+    <div class="index__grid">
+      @for (g of index; track g.slug) {
+        <div>
+          <h3><a [routerLink]="['/categories', g.slug]">{{ g.name }}</a></h3>
+          <ul>
+            @for (p of g.items; track p.slug) { <li><a [routerLink]="['/products', p.slug]">{{ p.name }}</a></li> }
+          </ul>
+        </div>
+      }
+    </div>
+    <p class="index__all"><a routerLink="/categories">See all collections</a></p>
+  </div>
+</section>
+
 <app-cta-band />
 
 <!-- filters drawer -->

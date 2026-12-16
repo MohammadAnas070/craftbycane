@@ -1,5 +1,5 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -20,58 +20,73 @@ interface SeoConfig {
   image?: string;
 }
 
+/** Public brand. The site trades as "Crafted By Cane"; designcane.com is the domain people search for. */
+const BRAND = 'DesignCane';
+const SITE_URL = 'https://designcane.com';
+
+/** Keyword theme per category, used for titles. Display names on the page are unchanged. */
+const CATEGORY_SEO: Record<string, { title: string; label: string }> = {
+  'cane-handmade': { title: 'Handmade Cane Chairs & Benches', label: 'Handmade Cane Furniture' },
+  'cane-stepler': { title: 'Cane Panel Benches, Sofas & Doors', label: 'Cane Panel Furniture' },
+  'cane-stick': { title: 'Cane Webbing Cabinets, Screens & Panels', label: 'Cane Furniture' },
+  'cane-wicker': { title: 'Cane Wicker Furniture: Tables & Benches', label: 'Cane Wicker Furniture' },
+  'rope-work': { title: 'Rope Woven Chairs, Benches & Swings', label: 'Rope Woven Furniture' },
+  lamp: { title: 'Cane Lamps & Rattan Pendant Lights', label: 'Cane Lamp' },
+  'zula-furniture': { title: 'Cane Swings & Jhula: Hanging Chairs', label: 'Cane Swing & Jhula' },
+};
+
 const STATIC_SEO: Record<string, Omit<SeoConfig, 'path'>> = {
   '/': {
-    title: 'Handmade Cane Furniture & Decor | Crafted By Cane',
-    description: 'Explore handcrafted cane furniture, chairs, lamps, swings and decor made by skilled artisans using natural cane and wood.',
+    title: `${BRAND} (Crafted By Cane) | Handmade Cane Furniture`,
+    description: `${BRAND} by Crafted By Cane makes handmade cane furniture, chairs, lamps, swings and home decor in Ahmedabad. Browse the collection or request a custom piece.`,
   },
   '/products': {
-    title: 'Handmade Cane Furniture Collection | Crafted By Cane',
-    description: 'Browse handcrafted cane chairs, benches, lamps, swings, cabinets and decor in the complete Crafted By Cane collection.',
+    title: `Cane Furniture Online | Handmade Collection | ${BRAND}`,
+    description: 'Browse handmade cane furniture online: cane chairs, tables, benches, lamps, swings and decor. Request a quote or a custom size on any piece.',
   },
   '/categories': {
-    title: 'Cane Furniture Categories | Crafted By Cane',
-    description: 'Explore handmade cane furniture and decor by collection, including wicker, cane panels, rope work, lamps and swings.',
+    title: `Cane Furniture Categories: Chairs, Lamps & Swings | ${BRAND}`,
+    description: 'Explore handmade cane furniture by collection: cane chairs and benches, wicker tables, rope work, rattan lamps, swings and jhula.',
   },
   '/about': {
-    title: 'About Our Cane Craftsmanship | Crafted By Cane',
-    description: 'Meet the artisans and learn how Crafted By Cane turns natural cane and wood into handmade furniture and decor.',
+    title: `About ${BRAND} | Handmade Cane Furniture, Ahmedabad`,
+    description: 'Meet the artisans behind DesignCane (Crafted By Cane) and see how natural cane and wood become handmade furniture and decor in Ahmedabad.',
   },
   '/craftsmanship': {
-    title: 'Cane Furniture Craftsmanship | Our Handmade Process',
-    description: 'Discover each step of our cane furniture process, from selecting and shaping cane to weaving, finishing and quality checks.',
+    title: `How Handmade Cane Furniture Is Made | ${BRAND}`,
+    description: 'Follow each step of our cane furniture process, from selecting and shaping cane to weaving, finishing and quality checks.',
   },
   '/custom-orders': {
-    title: 'Custom Cane Furniture Orders | Crafted By Cane',
-    description: 'Request made-to-order cane furniture, custom sizes and finishes for homes, cafes, hotels and commercial spaces.',
+    title: `Custom Cane Furniture Orders, Made to Size | ${BRAND}`,
+    description: 'Request made-to-order cane furniture in your size and finish for homes, cafes, hotels and commercial spaces. Get a quotation from our workshop.',
   },
   '/gallery': {
-    title: 'Cane Furniture Gallery & Projects | Crafted By Cane',
-    description: 'View cane furniture, lamps, swings and handcrafted installations in real homes and commercial spaces.',
+    title: `Cane Furniture & Home Decor Gallery | ${BRAND}`,
+    description: 'See handmade cane furniture, lamps, swings and decor in real homes and commercial spaces, made by our artisans in Ahmedabad.',
   },
   '/testimonials': {
-    title: 'Customer Reviews & Testimonials | Crafted By Cane',
-    description: 'Read customer feedback and feedback for handmade cane furniture, custom orders and workshop-made pieces.',
+    title: `Customer Feedback on Cane Furniture | ${BRAND}`,
+    description: 'Read what customers say about handmade cane furniture, custom orders and workshop-made pieces, and share your own feedback.',
   },
   '/contact': {
-    title: 'Contact Crafted By Cane | Ahmedabad Workshop',
-    description: 'Contact Crafted By Cane for product inquiries, custom furniture orders and workshop visits in Ahmedabad.',
+    title: `Contact ${BRAND} | Cane Furniture Workshop, Ahmedabad`,
+    description: 'Contact DesignCane (Crafted By Cane) for product inquiries, custom cane furniture orders and workshop visits in Paldi, Ahmedabad.',
   },
   '/faq': {
-    title: 'Cane Furniture FAQ | Sizes, Care & Custom Orders',
-    description: 'Find answers about cane furniture, custom sizes, finishes, care, delivery, bulk orders and custom made pieces.',
+    title: `Cane Furniture FAQ: Care, Sizes & Custom Orders | ${BRAND}`,
+    description: 'Answers about cane furniture care, custom sizes, finishes, delivery, bulk orders and made-to-order pieces.',
   },
   '/journal': {
-    title: 'Cane Craft Journal & Furniture Guides | Crafted By Cane',
-    description: 'Read cane craft stories, furniture styling ideas, care guides and behind-the-scenes workshop stories.',
+    title: `Cane Furniture Journal: Care, Styling & Craft | ${BRAND}`,
+    description: 'Cane craft stories, furniture styling ideas, care guides and behind-the-scenes notes from our workshop.',
   },
   '/search': {
-    title: 'Search Crafted By Cane',
+    title: `Search | ${BRAND}`,
     description: 'Search handmade cane furniture and decor.',
     robots: 'noindex, follow',
   },
   '/wishlist': {
-    title: 'Saved Cane Furniture | Crafted By Cane',
+    title: `Saved Cane Furniture | ${BRAND}`,
     description: 'Review saved handcrafted cane furniture and decor pieces.',
     robots: 'noindex, follow',
   },
@@ -83,10 +98,9 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
-  private readonly platformId = inject(PLATFORM_ID);
   private initialized = false;
 
-  private readonly siteUrl = 'https://designcane.com';
+  private readonly siteUrl = SITE_URL;
 
   init(): void {
     if (this.initialized) return;
@@ -99,7 +113,7 @@ export class SeoService {
   }
 
   private applyRoute(url: string): void {
-    const path = url.split('?')[0].replace(/\/+$/, '') || '/';
+    const path = url.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
     let config = this.resolveConfig(path);
     config = { ...config, path };
 
@@ -132,11 +146,13 @@ export class SeoService {
       if (product) {
         const category = categoryNameOf(product);
         const url = `/products/${product.slug}`;
-        const title = `${product.name} | ${category} | Crafted By Cane`;
+        const label = CATEGORY_SEO[product.category]?.label ?? category;
+        const long = `${product.name} | ${label} | ${BRAND}`;
+        const title = long.length <= 62 ? long : `${product.name} | ${BRAND}`;
         const image = product.image.src;
         return {
           title,
-          description: `${product.desc} Handmade in Ahmedabad by Crafted By Cane. Explore finishes and request availability or a custom quotation.`,
+          description: `${product.desc} Handmade in Ahmedabad by ${BRAND}. Request a quote or a custom size.`,
           path: url,
           type: 'product',
           image,
@@ -150,14 +166,19 @@ export class SeoService {
             {
               '@context': 'https://schema.org',
               '@type': 'Product',
+              '@id': `${this.absoluteUrl(url)}#product`,
               name: product.name,
               description: product.desc,
-              image: [this.absoluteUrl(image)],
-              sku: product.code,
+              image: product.gallery.slice(0, 4).map((g) => this.absoluteUrl(g.src)),
+              // sku omitted on purpose: product codes are still marked "placeholder" on the page.
               category: category,
               brand: { '@type': 'Brand', name: SITE.name },
               manufacturer: { '@type': 'Organization', name: SITE.name },
               url: this.absoluteUrl(url),
+              // Offers only for a real fixed price; availability is not tracked, so it is left out.
+              ...(product.priceType === 'fixed' && product.price
+                ? { offers: { '@type': 'Offer', price: product.price, priceCurrency: 'INR', url: this.absoluteUrl(url) } }
+                : {}),
             },
           ],
         };
@@ -171,10 +192,9 @@ export class SeoService {
         const url = `/categories/${category.slug}`;
         const products = PRODUCTS.filter((p) => p.category === category.slug);
         return {
-          title: `${category.name} - Handmade Cane Furniture | Crafted By Cane`,
-          description: `${category.heroCopy} Explore handmade ${category.short.toLowerCase()} furniture and decor crafted in Ahmedabad.`,
+          title: `${CATEGORY_SEO[category.slug]?.title ?? category.name} | ${BRAND}`,
+          description: `${category.heroCopy} Handmade in Ahmedabad by ${BRAND}. Request a quote or custom size.`,
           path: url,
-          type: 'product',
           image: category.art.src,
           breadcrumbs: [
             { name: 'Home', path: '/' },
@@ -202,7 +222,7 @@ export class SeoService {
         const url = `/journal/${article.slug}`;
         const image = typeof article.art === 'string' ? article.art : article.art.src;
         return {
-          title: `${article.title} | Crafted By Cane Journal`,
+          title: `${article.title} | ${BRAND}`.length <= 62 ? `${article.title} | ${BRAND}` : article.title,
           description: article.excerpt,
           path: url,
           type: 'article',
@@ -217,6 +237,7 @@ export class SeoService {
               '@context': 'https://schema.org',
               '@type': 'BlogPosting',
               headline: article.title,
+              url: this.absoluteUrl(url),
               description: article.excerpt,
               author: { '@type': 'Organization', name: article.author },
               publisher: { '@type': 'Organization', name: SITE.name },
@@ -235,8 +256,8 @@ export class SeoService {
       if (policy) {
         const url = `/${policy.slug}`;
         return {
-          title: `${policy.title} | Crafted By Cane`,
-          description: `Read the ${policy.title.toLowerCase()} for Crafted By Cane, handmade cane furniture and decor.`,
+          title: `${policy.title} | ${BRAND}`,
+          description: `Read the ${policy.title.toLowerCase()} for DesignCane (Crafted By Cane), maker of handmade cane furniture and decor.`,
           path: url,
           breadcrumbs: [
             { name: 'Home', path: '/' },
@@ -248,8 +269,8 @@ export class SeoService {
 
     if (path === '/not-found' || !STATIC_SEO[path]) {
       return {
-        title: 'Page not found | Crafted By Cane',
-        description: 'The requested page could not be found. Browse handcrafted cane furniture and decor at Crafted By Cane.',
+        title: `Page not found | ${BRAND}`,
+        description: 'The requested page could not be found. Browse handmade cane furniture and decor from DesignCane.',
         path,
         robots: 'noindex, follow',
       };
@@ -298,54 +319,54 @@ export class SeoService {
     });
   }
 
+  /**
+   * One graph for the whole site: a single business entity (so Organization and LocalBusiness
+   * do not conflict) plus the WebSite. Only facts that already appear on the site are used.
+   */
   private applyGlobalSchema(): void {
-    const organization = {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: SITE.name,
-      url: this.siteUrl,
-      logo: this.absoluteUrl('/favicon.svg'),
-      telephone: `+91${SITE.phone}`,
-      email: SITE.email,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'Anjali Char Rasta, opposite IOC petrol pump, Bhatta, Paldi',
-        addressLocality: 'Ahmedabad',
-        addressRegion: 'Gujarat',
-        postalCode: '380007',
-        addressCountry: 'IN',
+    const orgId = `${this.siteUrl}/#organization`;
+    const graph = [
+      {
+        '@type': ['Organization', 'FurnitureStore'],
+        '@id': orgId,
+        name: SITE.name,
+        alternateName: [BRAND, 'Design Cane'],
+        url: `${this.siteUrl}/`,
+        logo: this.absoluteUrl('/favicon.svg'),
+        image: this.absoluteUrl('/assets/images/hero-swing.webp'),
+        description: 'Handmade cane furniture, lamps, swings and home decor made by artisans in Ahmedabad, India.',
+        telephone: `+91${SITE.phone}`,
+        email: SITE.email,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Anjali Char Rasta, opposite IOC petrol pump, Bhatta, Paldi',
+          addressLocality: 'Ahmedabad',
+          addressRegion: 'Gujarat',
+          postalCode: '380007',
+          addressCountry: 'IN',
+        },
+        geo: { '@type': 'GeoCoordinates', latitude: SITE.location.lat, longitude: SITE.location.lng },
+        openingHoursSpecification: [
+          { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '10:00', closes: '19:00' },
+          { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '10:00', closes: '14:00' },
+        ],
+        ...(this.realSocialLinks().length ? { sameAs: this.realSocialLinks() } : {}),
       },
-    };
-    const website = {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: SITE.name,
-      url: this.siteUrl,
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: `${this.siteUrl}/search?q={search_term_string}`,
-        'query-input': 'required name=search_term_string',
+      {
+        '@type': 'WebSite',
+        '@id': `${this.siteUrl}/#website`,
+        name: SITE.name,
+        alternateName: [BRAND, 'Design Cane'],
+        url: `${this.siteUrl}/`,
+        inLanguage: 'en-IN',
+        publisher: { '@id': orgId },
       },
-    };
-    const localBusiness = {
-      '@context': 'https://schema.org',
-      '@type': 'HomeAndConstructionBusiness',
-      name: SITE.name,
-      url: this.siteUrl,
-      telephone: `+91${SITE.phone}`,
-      email: SITE.email,
-      address: organization.address,
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: SITE.location.lat,
-        longitude: SITE.location.lng,
-      },
-      openingHoursSpecification: [
-        { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '10:00', closes: '19:00' },
-        { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '10:00', closes: '14:00' },
-      ],
-    };
-    this.setScriptJsonLd('seo-global', [organization, website, localBusiness]);
+    ];
+    this.setScriptJsonLd('seo-global', { '@context': 'https://schema.org', '@graph': graph });
+  }
+
+  private realSocialLinks(): string[] {
+    return Object.values(SITE.social).filter((u) => /^https?:\/\//.test(u));
   }
 
   private setJsonLd(data: Record<string, unknown>[]): void {

@@ -40,6 +40,7 @@ export class SiteHeaderComponent {
 
   constructor() {
     effect(() => {
+      if (typeof document === 'undefined') return; // server render: no DOM scroll lock
       const lock = this.ui.drawerOpen() || this.ui.searchOpen();
       document.body.style.overflow = lock ? 'hidden' : '';
     });
